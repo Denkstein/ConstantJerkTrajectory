@@ -1,12 +1,12 @@
 # ConstantJerkTrajectory
 
-A header-only C++23 library for a planar **transition curve** with **constant speed** and **constant jerk magnitude**. The curve starts going straight and turns into a bend as quickly as a given jerk limit allows. 
+A header-only C++23 library for a planar **transition curve** with **constant speed** and **constant jerk magnitude**. The curve starts going straight and turns into a bend as quickly as a given jerk limit allows.
 
 ![Top: the curved path from the start to maximum curvature. Bottom: velocity and jerk components over time, whose magnitudes both stay at 1](doc/kinematics.svg)
 
-The speed $|\mathbf v|$ and the jerk magnitude $|\mathbf j|$ stay constant along the whole curve, while the cuvature increases, until the maximum heading angle of 45° is reached (an inherent property of the curve).
+The speed $|\mathbf v|$ and the jerk magnitude $|\mathbf j|$ stay constant along the whole curve, while the curvature increases until the maximum heading angle of 45° is reached (an inherent property of the curve).
 
-It ends where the maximum curvature, or optionally a given acceleration limit is reached, so that a circular arc can follow. Position, velocity, acceleration and jerk can be evaluated at any time along the curve. The library may also be evaluated at compile time via `constexpr`.
+It ends where the maximum curvature, or optionally a given acceleration limit, is reached, so that a circular arc can follow. Position, velocity, acceleration and jerk can be evaluated at any time along the curve. The library may also be evaluated at compile time via `constexpr`.
 
 ## Usage
 
@@ -56,13 +56,13 @@ ctest --test-dir build
 
 Imagine designing a bend in a road. An intuitively attractive design would be to join a straight with a circular arc. This is because a car driving along a circle at constant speed has a constant sideways (centripetal) acceleration $v^2/r$, which passengers feel as a steady push to the side. So you might do some experiments to see which acceleration still feels comfortable to passengers, and then plug this into the formula along with the design speed of the road to obtain the required curve radius.
 
-Unfortunately this does not work. An easy way to see why is to imagine what happens at the point where the straight meets the circle. Here, the curvature jumps from zero to $1/r$. To follow the road exactly, the driver would have to turn the steering wheel from straight to full lock in an instant, and the sideways acceleration would jump from zero to $v^2/r$ at once. Anyone who has ever sat in a car knows that this would feel very uncomfortable. The reason for this is that real-world objects are not perfectly rigid and sudden changes in acceleration can cause vibrations and high-frequency excitations. That is why in practice, motion planning algorithms typically try to limit not only the accelaration, but also its rate of change. The rate of change of acceleration is called **jerk**, and here it would be infinite.
+Unfortunately this does not work. An easy way to see why is to imagine what happens at the point where the straight meets the circle. Here, the curvature jumps from zero to $1/r$. To follow the road exactly, the driver would have to turn the steering wheel from straight to full lock in an instant, and the sideways acceleration would jump from zero to $v^2/r$ at once. Anyone who has ever sat in a car knows that this would feel very uncomfortable. The reason for this is that real-world objects are not perfectly rigid and sudden changes in acceleration can cause vibrations and high-frequency excitations. That is why in practice, motion planning algorithms typically try to limit not only the acceleration, but also its rate of change. The rate of change of acceleration is called **jerk**, and here it would be infinite.
 
 The fix for designing the bend is a **transition curve** between the straight and the circle. Its curvature grows gradually over time. Transition curves are standard in road and railway design. They are also used in robotics and CNC machining, wherever a tool or vehicle has to change direction smoothly at speed.
 
 ### Classical transition curves
 
-There exist a variety of commonly used transition curves that limit the jerk while increasing the curvature. Unlike the constant jerk trajectory however, they do not keep the jerk magnitude constant.
+There exist a variety of commonly used transition curves that limit the jerk while increasing the curvature. Unlike the constant-jerk trajectory, however, they do not keep the jerk magnitude constant.
 
 The classic transition curve for roads and railways is the **[Euler spiral (clothoid)](https://en.wikipedia.org/wiki/Euler_spiral)**. A car driving along it at constant speed $v$ turns its steering wheel at a constant rate, meaning that the curvature, and therefore the acceleration, grow linearly over time. Its heading angle (the direction it is pointing in) therefore grows with the square of the time, $\theta(t) = \tfrac12 c\,t^2$, where $c$ sets how quickly the bend tightens. It is modeled by the following integrals:
 
@@ -99,13 +99,13 @@ There are many variations of transition curves (see [Track transition curve](htt
 
 | Curve | Acceleration | Jerk along the curve |
 |---|---|---|
-| Straight directly into a circle | jumps from $0$ to $v^2/R$ | - |
+| Straight directly into a circle | jumps from $0$ to $v^2/r$ | - |
 | Euler spiral (clothoid) | grows linearly | grows quadratically |
 | This library | grows, then levels off | constant |
 
-![Paths, acceleration and jerk over time of the constant-jerk curve and the clothoid, both at speed 1 with a peak jerk of 1, each ending where the acceleration reaches 0.9](doc/transition_comparison.svg)
+![Paths, acceleration and jerk over time of the constant-jerk trajectory and the clothoid, both at speed 1 with a peak jerk of 1, each ending where the acceleration reaches 0.9](doc/transition_comparison.svg)
 
-The figure compares the two curves under the same limits: speed $v = 1$, each curve scaled so that its peak jerk is exactly $j = 1$, and each running until the acceleration reaches 0.9. The constant-jerk curve gets there at $t = 0.99$, the clothoid only at $t = 1.53$. The clothoid reaches the jerk limit only at its very end, while the constant-jerk curve uses the full jerk budget the whole time.
+The figure compares the two curves under the same limits: speed $v = 1$, each curve scaled so that its peak jerk is exactly $j = 1$, and each running until the acceleration reaches 0.9. The constant-jerk trajectory gets there at $t = 0.99$, the clothoid only at $t = 1.53$. The clothoid reaches the jerk limit only at its very end, while the constant-jerk trajectory uses the full jerk budget the whole time.
 
 ### Constant jerk magnitude
 
@@ -117,7 +117,7 @@ The curvature turns out to follow the **lemniscatic sine**, a classical special 
 
 The figure shows the trajectory the library computes. The acceleration (arrows) always points sideways, and it grows from zero at the start to its maximum at the end. With an acceleration limit, the trajectory follows the same curve but stops earlier.
 
-![Two panels: a straight line, the constant-jerk transition and the following circle, without an acceleration limit (circle radius 1) and with an acceleration limit of 0.6 (circle radius 1.67)](doc/transition_to_circle.svg)
+![Two panels: a straight line, the constant-jerk trajectory and the following circle, without an acceleration limit (circle radius 1) and with an acceleration limit of 0.6 (circle radius 1.67)](doc/transition_to_circle.svg)
 
 In a complete bend, the transition may connect a straight to a circle. Without an acceleration limit (left), the transition runs to maximum curvature, where it has turned by 45°, and the circle has the smallest possible radius $\sqrt{v^3/j}$. With a lower acceleration limit (right), the transition ends earlier and the circle is larger.
 
@@ -179,7 +179,7 @@ $$\boxed{x_n=\frac{1}{\Delta}\left(\frac{y_2R_n}{2}-\frac{y_0S_n}{4n(n-1)}\right
 y_n=\frac{1}{\Delta}\left(\frac{x_0S_n}{4n(n-1)}-\frac{x_2R_n}{2}\right)}$$
 with
 $$R_n=-\sum_{k=1}^{n-1}(x_kx_{n-k}+y_ky_{n-k}),\qquad
-S_n=-\sum_{k=1}^{n-3}(k+2)(k+1)(n-k)(n-k-1)(x_{k+2}x_{n-k}+y_{k+2}y_{n-k}),$$
+S_n=-\sum_{k=1}^{n-3}(k+2)(k+1)(n-k)(n-k-1)(x_{k+2}x_{n-k}+y_{k+2}y_{n-k}).$$
 
 These coefficients are pure numbers; they do not depend on $v$ or $j$ and only need to be computed once.
 

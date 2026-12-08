@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="580" height="656" viewBox="0 0 580 656" role="img" aria-labelledby="title desc">
-<title id="title">Full analytical solution of the constant-jerk curve</title>
+<title id="title">Full analytical solution of the constant-jerk trajectory</title>
 <desc id="desc">The full analytical position over two periods. The curve is a serpentine along the diagonal: its heading swings between 0 and 90 degrees, and each period of length 2 varpi shifts it by (pi, pi). The part implemented by the library, from the start to the first maximum of the curvature, is highlighted; the rest consists of mirrored copies of it.</desc>
 
 <style>

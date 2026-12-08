@@ -207,7 +207,7 @@ def transition_figure():
 
     full, limited = DATA["full"], DATA["limited"]
     body = [
-        legend([("line", "straight", "straight"), ("line", "transition", "constant-jerk transition"),
+        legend([("line", "straight", "straight"), ("line", "transition", "constant-jerk trajectory"),
                 ("line", "circle", "circle")], 52, 28),
         transition_panel(left, full, "Without acceleration limit", "maximum curvature", "r = 1"),
         transition_panel(right, limited, "With acceleration limit α = 0.6", "acceleration limit reached",
@@ -216,11 +216,11 @@ def transition_figure():
         "x and y in units of √(v³/j), speed v and jerk j</text>",
     ]
     description = ("Two panels with the same scale. Left: a straight line along the x axis turns into the "
-                   "constant-jerk transition at the origin, which reaches maximum curvature at (1.23, 0.34) with "
+                   "constant-jerk trajectory at the origin, which reaches maximum curvature at (1.23, 0.34) with "
                    "heading 45 degrees and continues as a circle of radius 1. Right: with an acceleration limit of "
                    "0.6 times the maximum, the transition ends early at (0.61, 0.04) with heading 10.5 degrees and "
                    "continues as a larger circle of radius 1.67.")
-    return svg(width, height, "Straight, constant-jerk transition and circle", description, "\n".join(body))
+    return svg(width, height, "Straight, constant-jerk trajectory and circle", description, "\n".join(body))
 
 
 def analytic_figure():
@@ -259,7 +259,7 @@ def analytic_figure():
                    "its heading swings between 0 and 90 degrees, and each period of length 2 varpi shifts it by "
                    "(pi, pi). The part implemented by the library, from the start to the first maximum of the "
                    "curvature, is highlighted; the rest consists of mirrored copies of it.")
-    return svg(width, height, "Full analytical solution of the constant-jerk curve", description, "\n".join(parts))
+    return svg(width, height, "Full analytical solution of the constant-jerk trajectory", description, "\n".join(parts))
 
 
 def trajectory_figure():
@@ -270,7 +270,7 @@ def trajectory_figure():
     arrow_scale = 0.22
 
     parts = [
-        legend([("line", "transition", "constant-jerk transition"), ("line", "arrow", "acceleration")], 52, 28),
+        legend([("line", "transition", "constant-jerk trajectory"), ("line", "arrow", "acceleration")], 52, 28),
         panel.grid(step=0.2),
         panel.polyline(full["path"], "transition"),
     ]
@@ -293,7 +293,7 @@ def trajectory_figure():
         f'<text class="axis-label" x="{width / 2:.0f}" y="{height - 10}" text-anchor="middle">'
         "x and y in units of √(v³/j); arrows: acceleration, 0.22 units per √(v j)</text>",
     ]
-    description = ("The constant-jerk transition from the origin, heading along x, to maximum curvature at "
+    description = ("The constant-jerk trajectory from the origin, heading along x, to maximum curvature at "
                    "(1.23, 0.34) with heading 45 degrees. Acceleration arrows perpendicular to the path grow from "
                    "zero at the start to their maximum at the end. A trajectory with an acceleration limit of 0.6 "
                    "times the maximum follows the same curve and stops early, at (0.61, 0.04).")
@@ -354,7 +354,7 @@ def kinematics_figure():
     height = int(plot_top + plot_height + 76)
     parts.append(f'<text class="axis-label" x="{width / 2:.0f}" y="{height - 10}" text-anchor="middle">'
                  "Speed v = 1 and jerk j = 1. Components: x solid, y dashed.</text>")
-    description = ("Top: the constant-jerk path for speed 1 and jerk 1, from the origin to maximum curvature at "
+    description = ("Top: the constant-jerk trajectory for speed 1 and jerk 1, from the origin to maximum curvature at "
                    "(1.23, 0.34). Bottom left: velocity components over time; vx falls from 1 to 0.71, vy "
                    "rises from 0 to 0.71, and the magnitude stays at 1. Bottom right: jerk components over time; jx "
                    "falls from 0 to -1 and back to -0.71, jy falls from 1 to -0.71, and the magnitude stays at 1.")
@@ -392,7 +392,7 @@ def clothoid(alpha):
 def comparison_figure():
     alpha = DATA["comparison"]["max_acceleration"]
     curves = [  # (css suffix, legend text, samples)
-        ("constant-jerk", "constant jerk (this library)", DATA["comparison"]["samples"]),
+        ("constant-jerk", "constant-jerk trajectory (this library)", DATA["comparison"]["samples"]),
         ("clothoid", "clothoid", clothoid(alpha)),
     ]
     for _, name, samples in curves:
@@ -436,10 +436,10 @@ def comparison_figure():
     parts.append(f'<text class="axis-label" x="{width / 2:.0f}" y="{height - 10}" text-anchor="middle">'
                  f"Speed v = 1, peak jerk 1 for both curves, each ends where |a| reaches {alpha:g} (dots).</text>")
     ends = ", ".join(f"{name} at t = {samples[-1][0]:.2f}" for _, name, samples in curves)
-    description = (f"The constant-jerk curve and the clothoid at speed 1, each scaled to a peak jerk of 1 and ending "
+    description = (f"The constant-jerk trajectory and the clothoid at speed 1, each scaled to a peak jerk of 1 and ending "
                    f"where the acceleration reaches {alpha:g}: {ends}. Top: the paths. Bottom left: the acceleration over time. Bottom right: the jerk over time; only the "
-                   "constant-jerk curve stays at the limit of 1 throughout.")
-    return svg(width, height, "Constant jerk versus clothoid", description, "\n".join(parts))
+                   "constant-jerk trajectory stays at the limit of 1 throughout.")
+    return svg(width, height, "Constant-jerk trajectory versus clothoid", description, "\n".join(parts))
 
 
 (DOC / "kinematics.svg").write_text(kinematics_figure())

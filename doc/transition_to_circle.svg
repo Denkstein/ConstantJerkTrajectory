@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="812" height="409" viewBox="0 0 812 409" role="img" aria-labelledby="title desc">
-<title id="title">Straight, constant-jerk transition and circle</title>
-<desc id="desc">Two panels with the same scale. Left: a straight line along the x axis turns into the constant-jerk transition at the origin, which reaches maximum curvature at (1.23, 0.34) with heading 45 degrees and continues as a circle of radius 1. Right: with an acceleration limit of 0.6 times the maximum, the transition ends early at (0.61, 0.04) with heading 10.5 degrees and continues as a larger circle of radius 1.67.</desc>
+<title id="title">Straight, constant-jerk trajectory and circle</title>
+<desc id="desc">Two panels with the same scale. Left: a straight line along the x axis turns into the constant-jerk trajectory at the origin, which reaches maximum curvature at (1.23, 0.34) with heading 45 degrees and continues as a circle of radius 1. Right: with an acceleration limit of 0.6 times the maximum, the transition ends early at (0.61, 0.04) with heading 10.5 degrees and continues as a larger circle of radius 1.67.</desc>
 
 <style>
   svg { --surface: #fcfcfb; --text-primary: #0b0b0b; --text-secondary: #52514e; --muted: #898781;
@@ -42,7 +42,7 @@
 <line class="line straight" x1="52" y1="28" x2="76" y2="28"/>
 <text x="84" y="32">straight</text>
 <line class="line transition" x1="169.6" y1="28" x2="193.6" y2="28"/>
-<text x="201.6" y="32">constant-jerk transition</text>
+<text x="201.6" y="32">constant-jerk trajectory</text>
 <line class="line circle" x1="402.4" y1="28" x2="426.4" y2="28"/>
 <text x="434.4" y="32">circle</text>
 <line class="grid" x1="108.0" y1="357.0" x2="108.0" y2="84.0"/>

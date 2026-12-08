@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="790" height="607" viewBox="0 0 790 607" role="img" aria-labelledby="title desc">
 <title id="title">Constant speed and constant jerk magnitude</title>
-<desc id="desc">Top: the constant-jerk path for speed 1 and jerk 1, from the origin to maximum curvature at (1.23, 0.34). Bottom left: velocity components over time; vx falls from 1 to 0.71, vy rises from 0 to 0.71, and the magnitude stays at 1. Bottom right: jerk components over time; jx falls from 0 to -1 and back to -0.71, jy falls from 1 to -0.71, and the magnitude stays at 1.</desc>
+<desc id="desc">Top: the constant-jerk trajectory for speed 1 and jerk 1, from the origin to maximum curvature at (1.23, 0.34). Bottom left: velocity components over time; vx falls from 1 to 0.71, vy rises from 0 to 0.71, and the magnitude stays at 1. Bottom right: jerk components over time; jx falls from 0 to -1 and back to -0.71, jy falls from 1 to -0.71, and the magnitude stays at 1.</desc>
 
 <style>
   svg { --surface: #fcfcfb; --text-primary: #0b0b0b; --text-secondary: #52514e; --muted: #898781;

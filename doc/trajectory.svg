@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="790" height="447" viewBox="0 0 790 447" role="img" aria-labelledby="title desc">
 <title id="title">The constant-jerk trajectory</title>
-<desc id="desc">The constant-jerk transition from the origin, heading along x, to maximum curvature at (1.23, 0.34) with heading 45 degrees. Acceleration arrows perpendicular to the path grow from zero at the start to their maximum at the end. A trajectory with an acceleration limit of 0.6 times the maximum follows the same curve and stops early, at (0.61, 0.04).</desc>
+<desc id="desc">The constant-jerk trajectory from the origin, heading along x, to maximum curvature at (1.23, 0.34) with heading 45 degrees. Acceleration arrows perpendicular to the path grow from zero at the start to their maximum at the end. A trajectory with an acceleration limit of 0.6 times the maximum follows the same curve and stops early, at (0.61, 0.04).</desc>
 
 <style>
   svg { --surface: #fcfcfb; --text-primary: #0b0b0b; --text-secondary: #52514e; --muted: #898781;
@@ -40,7 +40,7 @@
 
 <rect width="790" height="447" fill="var(--surface)"/>
 <line class="line transition" x1="52" y1="28" x2="76" y2="28"/>
-<text x="84" y="32">constant-jerk transition</text>
+<text x="84" y="32">constant-jerk trajectory</text>
 <line class="line arrow" x1="284.8" y1="28" x2="308.8" y2="28"/>
 <text x="316.8" y="32">acceleration</text>
 <line class="grid" x1="82.4" y1="395.6" x2="82.4" y2="84.0"/>

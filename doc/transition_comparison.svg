@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="790" height="620" viewBox="0 0 790 620" role="img" aria-labelledby="title desc">
-<title id="title">Constant jerk versus clothoid</title>
-<desc id="desc">The constant-jerk curve and the clothoid at speed 1, each scaled to a peak jerk of 1 and ending where the acceleration reaches 0.9: constant jerk (this library) at t = 0.99, clothoid at t = 1.53. Top: the paths. Bottom left: the acceleration over time. Bottom right: the jerk over time; only the constant-jerk curve stays at the limit of 1 throughout.</desc>
+<title id="title">Constant-jerk trajectory versus clothoid</title>
+<desc id="desc">The constant-jerk trajectory and the clothoid at speed 1, each scaled to a peak jerk of 1 and ending where the acceleration reaches 0.9: constant-jerk trajectory (this library) at t = 0.99, clothoid at t = 1.53. Top: the paths. Bottom left: the acceleration over time. Bottom right: the jerk over time; only the constant-jerk trajectory stays at the limit of 1 throughout.</desc>
 
 <style>
   svg { --surface: #fcfcfb; --text-primary: #0b0b0b; --text-secondary: #52514e; --muted: #898781;
@@ -40,9 +40,9 @@
 
 <rect width="790" height="620" fill="var(--surface)"/>
 <line class="line curve-constant-jerk" x1="52" y1="24" x2="76" y2="24"/>
-<text x="84" y="28">constant jerk (this library)</text>
-<line class="line curve-clothoid" x1="313.6" y1="24" x2="337.6" y2="24"/>
-<text x="345.6" y="28">clothoid</text>
+<text x="84" y="28">constant-jerk trajectory (this library)</text>
+<line class="line curve-clothoid" x1="392.8" y1="24" x2="416.8" y2="24"/>
+<text x="424.8" y="28">clothoid</text>
 <text class="title" x="52" y="66">Path</text>
 <line class="grid" x1="78.4" y1="282.4" x2="78.4" y2="80.0"/>
 <text class="axis-label" x="78.4" y="298.4" text-anchor="middle">0</text>
