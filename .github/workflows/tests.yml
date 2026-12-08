@@ -1,0 +1,45 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.compiler.name }} ${{ matrix.config.name }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler:
+          - { name: GCC, cxx: g++ }
+          - { name: Clang, cxx: clang++ }
+        config:
+          - { name: Debug (-O0), build-type: Debug, flags: "" }
+          - { name: Release (-O3), build-type: Release, flags: "" }
+          - { name: Release (-O3 -ffast-math), build-type: Release, flags: "-ffast-math" }
+    env:
+      CXX: ${{ matrix.compiler.cxx }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Configure
+        run: >
+          cmake --preset default
+          -DCMAKE_BUILD_TYPE=${{ matrix.config.build-type }}
+          -DCMAKE_CXX_FLAGS="${{ matrix.config.flags }}"
+
+      - name: Build
+        run: cmake --build --preset default --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

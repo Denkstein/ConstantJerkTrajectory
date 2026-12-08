@@ -1,7 +1,9 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstdint>
 #include <limits>
 #include <numbers>
 #include <utility>
@@ -53,15 +55,44 @@ State evaluateState(double tau)
         evaluate<3, 1>(computeAccelerationCoefficients<N>(), tau), evaluate<2, 0>(computeJerkCoefficients<N>(), tau)};
 }
 
-void expectBitwiseEqual(Vec2 a, Vec2 b)
+// Number of terms beyond the truncation point that are summed to estimate the truncation error. Higher-order
+// coefficients are dominated by rounding errors of the recursion and contribute nothing meaningful.
+constexpr uint32_t kTailTerms = 10;
+
+// Spacing of the doubles around the normal value x (one ulp).
+double ulp(double x)
 {
-    EXPECT_EQ(a.x, b.x);
-    EXPECT_EQ(a.y, b.y);
+    return std::ldexp(std::numeric_limits<double>::epsilon(), std::ilogb(x));
 }
 
-bool bitwiseEqual(Vec2 a, Vec2 b)
+// Truncation error of the series sum_m c[m] * tau^(4m + PowerOffset) cut off after N terms, in ulps of the
+// truncated sum. Unlike comparing the evaluated sums bitwise, this does not depend on how the compiler rounds the
+// evaluation (optimization level, FMA contraction, -ffast-math), which changes the sums by an ulp or two.
+template <uint32_t PowerOffset, uint32_t N>
+double truncationErrorInUlps(std::array<double, N + kTailTerms> const& coefficients, double tau)
 {
-    return a.x == b.x && a.y == b.y;
+    std::array<double, N + kTailTerms> head{};
+    std::array<double, N + kTailTerms> tail{};
+    for (uint32_t m = 0; m < N + kTailTerms; ++m)
+    {
+        (m < N ? head : tail)[m] = coefficients[m];
+    }
+    return std::abs(evaluateSeries<PowerOffset>(tail, tau)) / ulp(evaluateSeries<PowerOffset>(head, tau));
+}
+
+// Largest truncation error of any component of position, velocity and acceleration with N coefficients, in ulps.
+template <uint32_t N>
+double maxTruncationErrorInUlps(double tau)
+{
+    auto const position = computePositionCoefficients<N + kTailTerms>();
+    auto const velocity = computeVelocityCoefficients<N + kTailTerms>();
+    auto const acceleration = computeAccelerationCoefficients<N + kTailTerms>();
+    return std::max({truncationErrorInUlps<1, N>(position.x_coefficients, tau),
+                     truncationErrorInUlps<3, N>(position.y_coefficients, tau),
+                     truncationErrorInUlps<0, N>(velocity.x_coefficients, tau),
+                     truncationErrorInUlps<2, N>(velocity.y_coefficients, tau),
+                     truncationErrorInUlps<3, N>(acceleration.x_coefficients, tau),
+                     truncationErrorInUlps<1, N>(acceleration.y_coefficients, tau)});
 }
 
 constexpr int kSamples = 100;
@@ -233,13 +264,17 @@ TEST(CoefficientsTest, MaximumCurvatureMatchesAnalyticalSolution)
     EXPECT_NEAR(state.jerk.y, -std::numbers::sqrt2 / 2.0, 3e-14);
 }
 
-// Position, velocity and acceleration at maximum curvature are converged to the last bit with
-// kConvergedCoefficientCount, and stay unchanged when more coefficients are added. The jerk is excluded from the
-// bitwise comparison: the recursion amplifies rounding errors (coefficient m has a relative error of roughly
-// 3^m * 1e-16), and the jerk weights the high-order coefficients with factors ~(4m)^2, so its components keep
-// drifting by a few 1e-15 instead of settling.
+// With kConvergedCoefficientCount, the omitted terms of position, velocity and acceleration at maximum curvature
+// (where they are largest) sum to less than half an ulp, so they cannot change a correctly rounded result. With one
+// coefficient less, they do. The margin is about a factor of 2 on both sides (~0.27 and ~1.06 ulps).
+//
+// The jerk is excluded from the ulp criterion: the recursion amplifies rounding errors (coefficient m has a relative
+// error of roughly 3^m * 1e-16), and the jerk weights the high-order coefficients with factors ~(4m)^2, so its
+// components keep drifting by a few 1e-15 instead of settling.
 TEST(CoefficientsTest, ConvergedAtMaximumCurvature)
 {
+    EXPECT_LT(maxTruncationErrorInUlps<kConvergedCoefficientCount>(kHalfLemniscateConstant), 0.5);
+
     State const converged = evaluateState<kConvergedCoefficientCount>(kHalfLemniscateConstant);
 
     [&]<uint32_t... Extra>(std::integer_sequence<uint32_t, Extra...>) {
@@ -247,23 +282,16 @@ TEST(CoefficientsTest, ConvergedAtMaximumCurvature)
             [&] {
                 SCOPED_TRACE(testing::Message() << "N = " << kConvergedCoefficientCount + 1 + Extra);
                 State const more = evaluateState<kConvergedCoefficientCount + 1 + Extra>(kHalfLemniscateConstant);
-                expectBitwiseEqual(converged.position, more.position);
-                expectBitwiseEqual(converged.velocity, more.velocity);
-                expectBitwiseEqual(converged.acceleration, more.acceleration);
                 EXPECT_NEAR(converged.jerk.x, more.jerk.x, 1e-14);
                 EXPECT_NEAR(converged.jerk.y, more.jerk.y, 1e-14);
             }(),
             ...);
-    }(std::make_integer_sequence<uint32_t, 10>{});
+    }(std::make_integer_sequence<uint32_t, kTailTerms>{});
 }
 
 TEST(CoefficientsTest, NotConvergedWithOneCoefficientLess)
 {
-    State const fewer = evaluateState<kConvergedCoefficientCount - 1>(kHalfLemniscateConstant);
-    State const converged = evaluateState<kConvergedCoefficientCount>(kHalfLemniscateConstant);
-
-    EXPECT_FALSE(bitwiseEqual(fewer.position, converged.position) && bitwiseEqual(fewer.velocity, converged.velocity) &&
-                 bitwiseEqual(fewer.acceleration, converged.acceleration));
+    EXPECT_GE(maxTruncationErrorInUlps<kConvergedCoefficientCount - 1>(kHalfLemniscateConstant), 0.5);
 }
 
 TEST(CoefficientsTest, FloatEpsilonCoefficientCount)

@@ -316,7 +316,8 @@ TEST(ConstantJerkTrajectoryTest, EvaluationOutsideTimeRangeThrows)
     double const end_time = trajectory.maxCurvatureTime();
     // Smallest normal magnitude rather than a subnormal one, which -ffast-math flushes to zero.
     double const before_start = -std::numeric_limits<double>::min();
-    double const after_end = std::nextafter(end_time, std::numeric_limits<double>::infinity());
+    // Towards the largest finite value rather than infinity, which is undefined behavior under -ffast-math.
+    double const after_end = std::nextafter(end_time, std::numeric_limits<double>::max());
 
     for (double const t : {before_start, after_end})
     {
