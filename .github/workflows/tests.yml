@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  linux:
     name: ${{ matrix.compiler.name }} ${{ matrix.config.name }}
     runs-on: ubuntu-24.04
     strategy:
@@ -43,3 +43,27 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
+
+  windows:
+    name: MSVC ${{ matrix.config.name }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - { name: Debug (/Od), build-type: Debug, flags: "" }
+          - { name: Release (/O2), build-type: Release, flags: "" }
+          - { name: Release (/O2 /fp:fast), build-type: Release, flags: "/fp:fast" }
+    steps:
+      - uses: actions/checkout@v5
+
+      # The preset uses Unix Makefiles, so configure without it and let CMake pick the Visual Studio generator.
+      # Extra flags go through CMAKE_CXX_FLAGS_INIT, which keeps MSVC's defaults such as /EHsc.
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_CXX_FLAGS_INIT="${{ matrix.config.flags }}"
+
+      - name: Build
+        run: cmake --build build --config ${{ matrix.config.build-type }} --parallel
+
+      - name: Test
+        run: ctest --test-dir build --build-config ${{ matrix.config.build-type }} --output-on-failure
