@@ -31,6 +31,16 @@ inline constexpr uint32_t kConvergedCoefficientCount = 30;
 inline constexpr uint32_t kFloatEpsilonCoefficientCount = 15; // relative error < std::numeric_limits<float>::epsilon()
 inline constexpr uint32_t kRelativeError1e9CoefficientCount = 18; // relative error < 1e-9
 
+// Parameters of a ConstantJerkTrajectory, meant to be initialized with designated initializers, e.g.
+// {.speed = 10.0, .max_acceleration = 2.0, .jerk = 1.0}. All must be positive and finite; a member left out is zero
+// and therefore rejected by the constructor.
+struct Parameters
+{
+    double speed;            // constant speed |v| along the whole trajectory
+    double max_acceleration; // acceleration limit; the trajectory ends early where |a| reaches it
+    double jerk;             // constant jerk magnitude |j|
+};
+
 // Planar trajectory with constant speed and constant jerk magnitude (see README). It starts at the origin heading
 // along +x with zero acceleration and turns counterclockwise with increasing curvature. The trajectory ends at the
 // time of maximum curvature: either where the acceleration limit is reached, or at the natural maximum of the
@@ -41,8 +51,11 @@ inline constexpr uint32_t kRelativeError1e9CoefficientCount = 18; // relative er
 template <uint32_t NCoefficients = kConvergedCoefficientCount, Vector2Like TVector = std::array<double, 2>>
 struct ConstantJerkTrajectory
 {
-    constexpr ConstantJerkTrajectory(double speed, double max_acceleration, double jerk)
+    constexpr explicit ConstantJerkTrajectory(Parameters const& parameters)
     {
+        double const speed = parameters.speed;
+        double const max_acceleration = parameters.max_acceleration;
+        double const jerk = parameters.jerk;
         requirePositive(speed, "speed");
         requirePositive(max_acceleration, "max_acceleration");
         requirePositive(jerk, "jerk");

@@ -59,6 +59,16 @@ double norm(Vec v)
     return std::hypot(v[0], v[1]);
 }
 
+// Expects value and reference to agree within 4 ulp of the reference's magnitude. A per-component ulp comparison
+// would fail near zero crossings, where a component is much smaller than the vector but its rounding error is not.
+template <typename V>
+void expectNearlyEqual(V const& value, Vec reference)
+{
+    double const tolerance = 4.0 * std::numeric_limits<double>::epsilon() * norm(reference);
+    EXPECT_NEAR(value[0], reference[0], tolerance);
+    EXPECT_NEAR(value[1], reference[1], tolerance);
+}
+
 // Fourth-order central difference of a vector-valued function.
 template <typename F>
 Vec differentiate(F const& f, double t, double h)
@@ -96,16 +106,19 @@ static_assert(cjt::Vector2Like<CustomVector>);
 static_assert(!cjt::Vector2Like<double>);
 static_assert(!cjt::Vector2Like<NamedMembers>);
 static_assert(
-    std::is_same_v<decltype(cjt::ConstantJerkTrajectory<>(1.0, 1.0, 1.0).position(0.0)), std::array<double, 2>>);
+    std::is_same_v<
+        decltype(cjt::ConstantJerkTrajectory<>({.speed = 1.0, .max_acceleration = 1.0, .jerk = 1.0}).position(0.0)),
+        std::array<double, 2>>);
 
-constexpr cjt::ConstantJerkTrajectory<cjt::kConvergedCoefficientCount, CustomVector> kCustomVectorTrajectory(kSpeed,
-                                                                                                             1.0,
-                                                                                                             kJerk);
+constexpr cjt::ConstantJerkTrajectory<cjt::kConvergedCoefficientCount, CustomVector> kCustomVectorTrajectory(
+    {.speed = kSpeed, .max_acceleration = 1.0, .jerk = kJerk});
 static_assert(kCustomVectorTrajectory.velocity(0.0)[0] == kSpeed);
 static_assert(kCustomVectorTrajectory.jerk(0.0)[1] == kJerk);
 
 // Trajectory evaluated entirely at compile time, with an acceleration limit so that the constructor runs arcsl.
-constexpr cjt::ConstantJerkTrajectory<> kCompileTimeTrajectory(kSpeed, 0.5 * kNaturalMaxAcceleration, kJerk);
+constexpr cjt::ConstantJerkTrajectory<> kCompileTimeTrajectory({.speed = kSpeed,
+                                                                .max_acceleration = 0.5 * kNaturalMaxAcceleration,
+                                                                .jerk = kJerk});
 constexpr double kCompileTimeEndTime = kCompileTimeTrajectory.maxCurvatureTime();
 
 constexpr double squaredNorm(Vec v)
@@ -163,7 +176,8 @@ TEST(ConstantJerkTrajectoryTest, ConstexprEvaluationMatchesRuntime)
 {
     // volatile prevents the runtime trajectory from being constant folded
     double volatile max_acceleration = 0.5 * kNaturalMaxAcceleration;
-    cjt::ConstantJerkTrajectory<> const trajectory(kSpeed, max_acceleration, kJerk);
+    cjt::ConstantJerkTrajectory<> const trajectory(
+        {.speed = kSpeed, .max_acceleration = max_acceleration, .jerk = kJerk});
 
     EXPECT_NEAR(trajectory.maxCurvatureTime(), kCompileTimeEndTime, 1e-15);
 
@@ -184,23 +198,21 @@ TEST(ConstantJerkTrajectoryTest, ConstexprEvaluationMatchesRuntime)
 
 TEST(ConstantJerkTrajectoryTest, CustomVectorTypeGivesSameResults)
 {
-    cjt::ConstantJerkTrajectory<> const reference(kSpeed, kNaturalMaxAcceleration, kJerk);
+    cjt::ConstantJerkTrajectory<> const reference(
+        {.speed = kSpeed, .max_acceleration = kNaturalMaxAcceleration, .jerk = kJerk});
     cjt::ConstantJerkTrajectory<cjt::kConvergedCoefficientCount, CustomVector> const custom(
-        kSpeed, kNaturalMaxAcceleration, kJerk);
+        {.speed = kSpeed, .max_acceleration = kNaturalMaxAcceleration, .jerk = kJerk});
 
     for (int i = 0; i <= kSamples; ++i)
     {
         double const t = sampleTime(reference.maxCurvatureTime(), i);
         SCOPED_TRACE(testing::Message() << "t = " << t);
 
-        for (std::size_t axis : {0u, 1u})
-        {
-            // Within 4 ulp instead of bitwise: -ffast-math may reassociate each instantiation differently.
-            EXPECT_DOUBLE_EQ(custom.position(t)[axis], reference.position(t)[axis]);
-            EXPECT_DOUBLE_EQ(custom.velocity(t)[axis], reference.velocity(t)[axis]);
-            EXPECT_DOUBLE_EQ(custom.acceleration(t)[axis], reference.acceleration(t)[axis]);
-            EXPECT_DOUBLE_EQ(custom.jerk(t)[axis], reference.jerk(t)[axis]);
-        }
+        // Not bitwise: -ffast-math may reassociate each instantiation differently.
+        expectNearlyEqual(custom.position(t), reference.position(t));
+        expectNearlyEqual(custom.velocity(t), reference.velocity(t));
+        expectNearlyEqual(custom.acceleration(t), reference.acceleration(t));
+        expectNearlyEqual(custom.jerk(t), reference.jerk(t));
     }
 }
 
@@ -210,15 +222,38 @@ TEST(ConstantJerkTrajectoryTest, RejectsInvalidParameters)
     {
         SCOPED_TRACE(testing::Message() << "invalid = " << invalid);
 
-        EXPECT_THROW(cjt::ConstantJerkTrajectory<>(invalid, 1.0, 1.0), std::invalid_argument);
-        EXPECT_THROW(cjt::ConstantJerkTrajectory<>(1.0, invalid, 1.0), std::invalid_argument);
-        EXPECT_THROW(cjt::ConstantJerkTrajectory<>(1.0, 1.0, invalid), std::invalid_argument);
+        EXPECT_THROW(cjt::ConstantJerkTrajectory<>({.speed = invalid, .max_acceleration = 1.0, .jerk = 1.0}),
+                     std::invalid_argument);
+        EXPECT_THROW(cjt::ConstantJerkTrajectory<>({.speed = 1.0, .max_acceleration = invalid, .jerk = 1.0}),
+                     std::invalid_argument);
+        EXPECT_THROW(cjt::ConstantJerkTrajectory<>({.speed = 1.0, .max_acceleration = 1.0, .jerk = invalid}),
+                     std::invalid_argument);
     }
 }
 
+// A member left out of the designated initializer is zero, so it is rejected instead of silently using a default.
+// GCC and Clang already warn about the missing member at compile time (-Wmissing-field-initializers, part of -Wextra);
+// the warning is silenced here because leaving the members out is the point of the test.
+#if defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmissing-field-initializers"
+#endif
+TEST(ConstantJerkTrajectoryTest, RejectsMissingParameters)
+{
+    EXPECT_THROW(cjt::ConstantJerkTrajectory<>(cjt::Parameters{.max_acceleration = 1.0, .jerk = 1.0}),
+                 std::invalid_argument);
+    EXPECT_THROW(cjt::ConstantJerkTrajectory<>(cjt::Parameters{.speed = 1.0, .jerk = 1.0}), std::invalid_argument);
+    EXPECT_THROW(cjt::ConstantJerkTrajectory<>(cjt::Parameters{.speed = 1.0, .max_acceleration = 1.0}),
+                 std::invalid_argument);
+}
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+
 TEST(ConstantJerkTrajectoryTest, InitialState)
 {
-    cjt::ConstantJerkTrajectory<> const trajectory(kSpeed, kNaturalMaxAcceleration, kJerk);
+    cjt::ConstantJerkTrajectory<> const trajectory(
+        {.speed = kSpeed, .max_acceleration = kNaturalMaxAcceleration, .jerk = kJerk});
 
     EXPECT_EQ(trajectory.position(0.0)[0], 0.0);
     EXPECT_EQ(trajectory.position(0.0)[1], 0.0);
@@ -236,7 +271,8 @@ TEST(ConstantJerkTrajectoryTest, MaxCurvatureTimeWithoutReachingAccelerationLimi
     {
         SCOPED_TRACE(testing::Message() << "max_acceleration = " << max_acceleration);
 
-        cjt::ConstantJerkTrajectory<> const trajectory(kSpeed, max_acceleration, kJerk);
+        cjt::ConstantJerkTrajectory<> const trajectory(
+            {.speed = kSpeed, .max_acceleration = max_acceleration, .jerk = kJerk});
         double const end_time = trajectory.maxCurvatureTime();
 
         EXPECT_DOUBLE_EQ(end_time, cjt::detail::kHalfLemniscateConstant * kTimeScale);
@@ -256,7 +292,8 @@ TEST(ConstantJerkTrajectoryTest, MaxCurvatureTimeWithAccelerationLimit)
         SCOPED_TRACE(testing::Message() << "alpha = " << c.alpha);
 
         double const max_acceleration = c.alpha * kNaturalMaxAcceleration;
-        cjt::ConstantJerkTrajectory<> const trajectory(kSpeed, max_acceleration, kJerk);
+        cjt::ConstantJerkTrajectory<> const trajectory(
+            {.speed = kSpeed, .max_acceleration = max_acceleration, .jerk = kJerk});
         double const end_time = trajectory.maxCurvatureTime();
 
         EXPECT_NEAR(end_time, c.arcsl_alpha * kTimeScale, 1e-15);
@@ -272,7 +309,8 @@ TEST(ConstantJerkTrajectoryTest, MaxCurvatureTimeWithAccelerationLimit)
 
 TEST(ConstantJerkTrajectoryTest, SpeedAndJerkMagnitudeAreConstant)
 {
-    cjt::ConstantJerkTrajectory<> const trajectory(kSpeed, kNaturalMaxAcceleration, kJerk);
+    cjt::ConstantJerkTrajectory<> const trajectory(
+        {.speed = kSpeed, .max_acceleration = kNaturalMaxAcceleration, .jerk = kJerk});
 
     for (int i = 0; i <= kSamples; ++i)
     {
@@ -287,7 +325,8 @@ TEST(ConstantJerkTrajectoryTest, SpeedAndJerkMagnitudeAreConstant)
 // Checks the scale factors between the quantities by differentiating each one numerically.
 TEST(ConstantJerkTrajectoryTest, DerivativesAreConsistent)
 {
-    cjt::ConstantJerkTrajectory<> const trajectory(kSpeed, kNaturalMaxAcceleration, kJerk);
+    cjt::ConstantJerkTrajectory<> const trajectory(
+        {.speed = kSpeed, .max_acceleration = kNaturalMaxAcceleration, .jerk = kJerk});
     double const h = 1e-3 * kTimeScale;
     auto const position = [&](double t) { return trajectory.position(t); };
     auto const velocity = [&](double t) { return trajectory.velocity(t); };
@@ -313,7 +352,8 @@ TEST(ConstantJerkTrajectoryTest, DerivativesAreConsistent)
 
 TEST(ConstantJerkTrajectoryTest, EvaluationOutsideTimeRangeThrows)
 {
-    cjt::ConstantJerkTrajectory<> const trajectory(kSpeed, kNaturalMaxAcceleration, kJerk);
+    cjt::ConstantJerkTrajectory<> const trajectory(
+        {.speed = kSpeed, .max_acceleration = kNaturalMaxAcceleration, .jerk = kJerk});
     double const end_time = trajectory.maxCurvatureTime();
     // Smallest normal magnitude rather than a subnormal one, which -ffast-math flushes to zero.
     double const before_start = -std::numeric_limits<double>::min();

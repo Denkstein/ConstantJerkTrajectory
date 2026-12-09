@@ -53,7 +53,8 @@ template <uint32_t N>
 void measure(char const* name)
 {
     double volatile max_acceleration = 0.9 * kNaturalMaxAcceleration;
-    cjt::ConstantJerkTrajectory<N> const trajectory(kSpeed, max_acceleration, kJerk);
+    cjt::ConstantJerkTrajectory<N> const trajectory(
+        {.speed = kSpeed, .max_acceleration = max_acceleration, .jerk = kJerk});
     std::vector<double> const times = makeInputs(trajectory.maxCurvatureTime());
 
     // Acceleration limits between 0.1 and 1.0 times the natural maximum, so the constructor runs arcsl.
@@ -63,8 +64,10 @@ void measure(char const* name)
         limit += 0.1 * kNaturalMaxAcceleration;
     }
 
-    double const construct = nanosecondsPerCall(
-        limits, [](double limit) { return cjt::ConstantJerkTrajectory<N>(kSpeed, limit, kJerk).maxCurvatureTime(); });
+    double const construct = nanosecondsPerCall(limits, [](double limit) {
+        return cjt::ConstantJerkTrajectory<N>({.speed = kSpeed, .max_acceleration = limit, .jerk = kJerk})
+            .maxCurvatureTime();
+    });
     double const position = nanosecondsPerCall(times, [&](double t) {
         auto const p = trajectory.position(t);
         return p[0] + p[1];

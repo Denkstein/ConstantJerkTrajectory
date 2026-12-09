@@ -21,7 +21,7 @@ target_link_libraries(my_target PRIVATE ConstantJerkTrajectory)
 #include "ConstantJerkTrajectory.hpp"
 
 // Speed 10 m/s, acceleration limit 2 m/s^2, jerk 1 m/s^3
-cjt::ConstantJerkTrajectory const trajectory(10.0, 2.0, 1.0);
+cjt::ConstantJerkTrajectory const trajectory({.speed = 10.0, .max_acceleration = 2.0, .jerk = 1.0});
 
 double const end_time = trajectory.maxCurvatureTime(); // end of the transition, here about 2.0 s
 std::array<double, 2> const p = trajectory.position(0.5 * end_time);
@@ -32,7 +32,7 @@ std::array<double, 2> const j = trajectory.jerk(end_time);
 
 - The curve starts at the origin, heading along $+x$ with zero acceleration, and turns counterclockwise (to the left). Rotate and translate the results for other start poses, and mirror $y$ for a right turn.
 - It ends at `maxCurvatureTime()`. That is where the acceleration reaches the given limit, or the curve's natural maximum $\sqrt{v\,j}$ if the limit is higher. Evaluating at a time before 0 or after `maxCurvatureTime()` throws `std::out_of_range`.
-- The constructor throws `std::invalid_argument` unless all parameters are positive. Parameters and times must be finite.
+- The constructor takes a `cjt::Parameters` struct with the members `speed`, `max_acceleration` and `jerk`, best initialized with designated initializers as above. It throws `std::invalid_argument` unless all three are positive, so a member left out (and therefore zero) is rejected too. Parameters and times must be finite.
 - Template parameters:
   - The first sets the number of Taylor coefficients:
     - `cjt::kConvergedCoefficientCount` (30, default): adding more changes nothing in double precision.
