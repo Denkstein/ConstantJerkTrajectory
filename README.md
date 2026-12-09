@@ -167,18 +167,26 @@ $$
 X(\tau) = \sum_{n\ge 0} x_n\tau^n, \qquad Y(\tau) = \sum_{n\ge 0} y_n\tau^n.
 $$
 
+The initial conditions give $x_0 = 1$, $y_0 = 0$, $x_2 = \tfrac12 X''(0) = 0$ and $y_2 = \tfrac12 Y''(0) = \tfrac12$. Also $x_1 = y_1 = 0$, because the motion starts with zero acceleration.
+
+Equating the coefficients of $\tau^n$ in $X^2 + Y^2 = 1$ and of $\tau^{n-2}$ in $X''^2 + Y''^2 = 1$ gives, for $n \ge 3$,
+
 $$
-\begin{pmatrix}x_0 & y_0\cr x_2 & y_2\end{pmatrix}
-\begin{pmatrix}x_n\cr y_n\end{pmatrix} =
-\begin{pmatrix}R_n/2\cr S_n/\big[4n(n-1)\big]\end{pmatrix}.
+x_0x_n + y_0y_n = \frac{R_n}{2}, \qquad x_2x_n + y_2y_n = \frac{S_n}{4n(n-1)}
 $$
 
-Solving (Cramer's rule), with $\Delta\equiv x_0y_2-x_2y_0$:
-$$\boxed{x_n=\frac{1}{\Delta}\left(\frac{y_2R_n}{2}-\frac{y_0S_n}{4n(n-1)}\right),\qquad
-y_n=\frac{1}{\Delta}\left(\frac{x_0S_n}{4n(n-1)}-\frac{x_2R_n}{2}\right)}$$
 with
-$$R_n=-\sum_{k=1}^{n-1}(x_kx_{n-k}+y_ky_{n-k}),\qquad
-S_n=-\sum_{k=1}^{n-3}(k+2)(k+1)(n-k)(n-k-1)(x_{k+2}x_{n-k}+y_{k+2}y_{n-k}).$$
+
+$$
+R_n=-\sum_{k=1}^{n-1}(x_kx_{n-k}+y_ky_{n-k}),\qquad
+S_n=-\sum_{k=1}^{n-3}(k+2)(k+1)(n-k)(n-k-1)(x_{k+2}x_{n-k}+y_{k+2}y_{n-k}).
+$$
+
+Both sums contain only coefficients with indices below $n$. Since $y_0 = x_2 = 0$, each equation contains only one of the two unknowns, which gives the recursion
+
+$$
+\boxed{x_n = \frac{R_n}{2}, \qquad y_n = \frac{S_n}{2n(n-1)}}
+$$
 
 These coefficients are pure numbers; they do not depend on $v$ or $j$ and only need to be computed once.
 
