@@ -89,7 +89,7 @@ On the other hand, the magnitude of the jerk is not constant. We can see this by
 
 $$
 \mathbf j(t) = v\thinspace c\begin{pmatrix}-\sin(\tfrac12 c\thinspace t^2)\cr \cos(\tfrac12 c\thinspace t^2)\end{pmatrix}
-\thickspace-\thickspace v\thinspace c^2t^2\begin{pmatrix}\cos(\tfrac12 c\thinspace t^2)\cr \sin(\tfrac12 c\thinspace t^2)\end{pmatrix}, \qquad
+\thinspace-\thinspace v\thinspace c^2t^2\begin{pmatrix}\cos(\tfrac12 c\thinspace t^2)\cr \sin(\tfrac12 c\thinspace t^2)\end{pmatrix}, \qquad
 |\mathbf j(t)| = v\thinspace c\thinspace\sqrt{1 + c^2t^4} .
 $$
 
@@ -198,7 +198,7 @@ For example,
 
 $$
 x(t) = x(0) + \sqrt{\frac{v^3}{j}}\thinspace P_X\negthinspace\left(t\sqrt{\frac{j}{v}}\right), \qquad
-\dot v_x(t) = \sqrt{v\thinspace j}\thickspace X'\negthinspace\left(t\sqrt{\frac{j}{v}}\right).
+\dot v_x(t) = \sqrt{v\thinspace j}\thinspace X'\negthinspace\left(t\sqrt{\frac{j}{v}}\right).
 $$
 
 ### Analytical solution
@@ -236,19 +236,19 @@ $$
 \kappa'' = -2\kappa^3, \qquad \kappa(0) = 0, \qquad \kappa'(0) = 1 .
 $$
 
-This is exactly the initial value problem that defines the **lemniscatic sine** $\operatorname{sl}$, the inverse function of
+This is exactly the initial value problem that defines the **lemniscatic sine** $\mathop{\mathrm{sl}}\nolimits$, the inverse function of
 
 $$
-\operatorname{arcsl} x = \int_0^x \frac{dt}{\sqrt{1-t^4}} .
+\mathop{\mathrm{arcsl}}\nolimits x = \int_0^x \frac{dt}{\sqrt{1-t^4}} .
 $$
 
 Therefore
 
 $$
-\boxed{\kappa(\tau) = \operatorname{sl}\tau}
+\boxed{\kappa(\tau) = \mathop{\mathrm{sl}}\nolimits\tau}
 $$
 
-> **Uniqueness.** The first-order equation $\kappa'^2 + \kappa^4 = 1$ alone also admits the constant solutions $\kappa \equiv \pm 1$ (a circle). A solution could therefore switch to a circular arc on reaching $|\kappa| = 1$. The analytic solution, which is the one the power series above represents, satisfies the second-order equation and continues as $\operatorname{sl}$.
+> **Uniqueness.** The first-order equation $\kappa'^2 + \kappa^4 = 1$ alone also admits the constant solutions $\kappa \equiv \pm 1$ (a circle). A solution could therefore switch to a circular arc on reaching $|\kappa| = 1$. The analytic solution, which is the one the power series above represents, satisfies the second-order equation and continues as $\mathop{\mathrm{sl}}\nolimits$.
 
 #### Maximum curvature
 
@@ -258,10 +258,10 @@ $$
 \varpi = 2\int_0^1 \frac{dt}{\sqrt{1-t^4}} = 2.62205755429\ldots
 $$
 
-$\operatorname{sl}$ has period $2\varpi$, satisfies $|\operatorname{sl}\tau| \le 1$, and from $\kappa'^2 = 1 - \kappa^4$ reaches $|\kappa| = 1$ exactly where $\kappa' = 0$. This first happens at
+$\mathop{\mathrm{sl}}\nolimits$ has period $2\varpi$, satisfies $|\mathop{\mathrm{sl}}\nolimits\tau| \le 1$, and from $\kappa'^2 = 1 - \kappa^4$ reaches $|\kappa| = 1$ exactly where $\kappa' = 0$. This first happens at
 
 $$
-\tau^* = \frac{\varpi}{2} = \int_0^1 \frac{dt}{\sqrt{1-t^4}} = 1.31102877714\ldots, \qquad \operatorname{sl}\tau^* = 1,
+\tau^* = \frac{\varpi}{2} = \int_0^1 \frac{dt}{\sqrt{1-t^4}} = 1.31102877714\ldots, \qquad \mathop{\mathrm{sl}}\nolimits\tau^* = 1,
 $$
 
 and then again every $\varpi$ (alternating sign).
@@ -269,7 +269,7 @@ and then again every $\varpi$ (alternating sign).
 With speed $v$ and jerk $j$, the arc length is $s = v t = vT\tau$. The physical curvature is therefore
 
 $$
-k(t) = \frac{d\theta}{ds} = \frac{\kappa(\tau)}{vT} = \sqrt{\frac{j}{v^3}}\thickspace\operatorname{sl}\negthinspace\left(t\sqrt{\frac{j}{v}}\right).
+k(t) = \frac{d\theta}{ds} = \frac{\kappa(\tau)}{vT} = \sqrt{\frac{j}{v^3}}\thinspace\mathop{\mathrm{sl}}\nolimits\negthinspace\left(t\sqrt{\frac{j}{v}}\right).
 $$
 
 The maximum curvature is reached at
@@ -283,61 +283,61 @@ $$
 
 #### Heading and velocity
 
-Let $\operatorname{cl}\tau = \operatorname{sl}(\varpi/2 - \tau)$ be the lemniscatic cosine. Together with $\operatorname{sl}$ it satisfies
+Let $\mathop{\mathrm{cl}}\nolimits\tau = \mathop{\mathrm{sl}}\nolimits(\varpi/2 - \tau)$ be the lemniscatic cosine. Together with $\mathop{\mathrm{sl}}\nolimits$ it satisfies
 
 $$
-\operatorname{sl}' = (1+\operatorname{sl}^2)\operatorname{cl}, \qquad
-\operatorname{cl}' = -(1+\operatorname{cl}^2)\operatorname{sl}, \qquad
-(1+\operatorname{sl}^2)(1+\operatorname{cl}^2) = 2 .
+\mathop{\mathrm{sl}}\nolimits' = (1+\mathop{\mathrm{sl}}\nolimits^2)\mathop{\mathrm{cl}}\nolimits, \qquad
+\mathop{\mathrm{cl}}\nolimits' = -(1+\mathop{\mathrm{cl}}\nolimits^2)\mathop{\mathrm{sl}}\nolimits, \qquad
+(1+\mathop{\mathrm{sl}}\nolimits^2)(1+\mathop{\mathrm{cl}}\nolimits^2) = 2 .
 $$
 
-From the second identity, $\frac{d}{d\tau}\arctan(\operatorname{cl}\tau) = -\operatorname{sl}\tau$, so the heading integrates in closed form:
+From the second identity, $\frac{d}{d\tau}\arctan(\mathop{\mathrm{cl}}\nolimits\tau) = -\mathop{\mathrm{sl}}\nolimits\tau$, so the heading integrates in closed form:
 
 $$
-\theta(\tau) = \int_0^\tau \operatorname{sl}\sigma\thinspace d\sigma = \frac{\pi}{4} - \arctan(\operatorname{cl}\tau) .
+\theta(\tau) = \int_0^\tau \mathop{\mathrm{sl}}\nolimits\sigma\thinspace d\sigma = \frac{\pi}{4} - \arctan(\mathop{\mathrm{cl}}\nolimits\tau) .
 $$
 
 The heading oscillates between $0$ and $\pi/2$: $\theta = \pi/4$ at maximum curvature ($\tau = \varpi/2$), $\theta = \pi/2$ at the inflection point ($\tau = \varpi$), and $\theta = 0$ again at $\tau = 2\varpi$. Expanding $\cos\theta$ and $\sin\theta$ and using the third identity gives the normalized velocity
 
 $$
-\boxed{X(\tau) = \tfrac{1}{2}\left(1 + \operatorname{cl}\tau\right)\sqrt{1 + \operatorname{sl}^2\tau}, \qquad
-Y(\tau) = \tfrac{1}{2}\left(1 - \operatorname{cl}\tau\right)\sqrt{1 + \operatorname{sl}^2\tau}}
+\boxed{X(\tau) = \tfrac{1}{2}\left(1 + \mathop{\mathrm{cl}}\nolimits\tau\right)\sqrt{1 + \mathop{\mathrm{sl}}\nolimits^2\tau}, \qquad
+Y(\tau) = \tfrac{1}{2}\left(1 - \mathop{\mathrm{cl}}\nolimits\tau\right)\sqrt{1 + \mathop{\mathrm{sl}}\nolimits^2\tau}}
 $$
 
-The normalized acceleration is $(X', Y') = \operatorname{sl}\tau\thinspace(-Y, X)$, with magnitude $|\operatorname{sl}\tau|$.
+The normalized acceleration is $(X', Y') = \mathop{\mathrm{sl}}\nolimits\tau\thinspace(-Y, X)$, with magnitude $|\mathop{\mathrm{sl}}\nolimits\tau|$.
 
 #### Position
 
-Let $E(\tau) = \operatorname{am}(\tau, m=-1)$ be the Jacobi amplitude with parameter $m = -1$ (modulus $k = i$). Then $\operatorname{sl}\tau = \sin E(\tau)$, and $E$ is the continuous, increasing angle with
+Let $E(\tau) = \mathop{\mathrm{am}}\nolimits(\tau, m=-1)$ be the Jacobi amplitude with parameter $m = -1$ (modulus $k = i$). Then $\mathop{\mathrm{sl}}\nolimits\tau = \sin E(\tau)$, and $E$ is the continuous, increasing angle with
 
 $$
-\sin E = \operatorname{sl}, \qquad \cos E = \operatorname{cl}\sqrt{1+\operatorname{sl}^2}, \qquad E' = \sqrt{1+\operatorname{sl}^2} .
+\sin E = \mathop{\mathrm{sl}}\nolimits, \qquad \cos E = \mathop{\mathrm{cl}}\nolimits\sqrt{1+\mathop{\mathrm{sl}}\nolimits^2}, \qquad E' = \sqrt{1+\mathop{\mathrm{sl}}\nolimits^2} .
 $$
 
-Since also $\frac{d}{d\tau}\operatorname{arsinh}(\operatorname{sl}\tau) = \operatorname{cl}\sqrt{1+\operatorname{sl}^2}$, the velocity components are $X = \tfrac12\big(E + \operatorname{arsinh}\operatorname{sl}\big)'$ and $Y = \tfrac12\big(E - \operatorname{arsinh}\operatorname{sl}\big)'$. Integrating them gives
+Since also $\frac{d}{d\tau}\mathop{\mathrm{arsinh}}\nolimits(\mathop{\mathrm{sl}}\nolimits\tau) = \mathop{\mathrm{cl}}\nolimits\sqrt{1+\mathop{\mathrm{sl}}\nolimits^2}$, the velocity components are $X = \tfrac12\big(E + \mathop{\mathrm{arsinh}}\nolimits\mathop{\mathrm{sl}}\nolimits\big)'$ and $Y = \tfrac12\big(E - \mathop{\mathrm{arsinh}}\nolimits\mathop{\mathrm{sl}}\nolimits\big)'$. Integrating them gives
 
 $$
-\boxed{P_X(\tau) = \tfrac{1}{2}\Big(E(\tau) + \operatorname{arsinh}(\operatorname{sl}\tau)\Big), \qquad
-P_Y(\tau) = \tfrac{1}{2}\Big(E(\tau) - \operatorname{arsinh}(\operatorname{sl}\tau)\Big)}
+\boxed{P_X(\tau) = \tfrac{1}{2}\Big(E(\tau) + \mathop{\mathrm{arsinh}}\nolimits(\mathop{\mathrm{sl}}\nolimits\tau)\Big), \qquad
+P_Y(\tau) = \tfrac{1}{2}\Big(E(\tau) - \mathop{\mathrm{arsinh}}\nolimits(\mathop{\mathrm{sl}}\nolimits\tau)\Big)}
 $$
 
-On the first quarter period $0 \le \tau \le \varpi/2$ the amplitude is simply $E(\tau) = \arcsin(\operatorname{sl}\tau)$.
+On the first quarter period $0 \le \tau \le \varpi/2$ the amplitude is simply $E(\tau) = \arcsin(\mathop{\mathrm{sl}}\nolimits\tau)$.
 
-Because $E(\tau + 2\varpi) = E(\tau) + 2\pi$ while $\operatorname{sl}$ is $2\varpi$-periodic, the curve is a periodic serpentine. Each period shifts it by $(\pi, \pi)$ in normalized units. Physically:
+Because $E(\tau + 2\varpi) = E(\tau) + 2\pi$ while $\mathop{\mathrm{sl}}\nolimits$ is $2\varpi$-periodic, the curve is a periodic serpentine. Each period shifts it by $(\pi, \pi)$ in normalized units. Physically:
 - the period is $2\varpi\sqrt{v/j}$,
 - the shift per period is $\pi\sqrt{v^3/j}\thinspace(1, 1)$,
 - the mean progress along the diagonal is $\frac{\pi}{\sqrt{2}\thinspace\varpi}\thinspace v \approx 0.847\thinspace v$.
 
 ![The full analytical solution over two periods: a serpentine along the diagonal, with the part implemented by the library highlighted at the start](doc/full_analytical_solution.svg)
 
-The library only implements the first quarter period, up to maximum curvature. The rest of the curve consists of mirrored copies of that piece. By the symmetries of $\operatorname{sl}$ below, the curvature runs backwards after each maximum and changes sign after each inflection point.
+The library only implements the first quarter period, up to maximum curvature. The rest of the curve consists of mirrored copies of that piece. By the symmetries of $\mathop{\mathrm{sl}}\nolimits$ below, the curvature runs backwards after each maximum and changes sign after each inflection point.
 
 #### Relation to the power series
 
-The nearest complex singularities of $X$ and $Y$ are the poles of $\operatorname{sl}$ at $\tau = (\pm 1 \pm i)\thinspace\varpi/2$. The Taylor series therefore have radius of convergence $\varpi/\sqrt{2} \approx 1.854$. They converge past the point of maximum curvature $\varpi/2 \approx 1.311$, but not over a full period $2\varpi \approx 5.244$. For larger $\tau$, use the closed forms above or the symmetries
+The nearest complex singularities of $X$ and $Y$ are the poles of $\mathop{\mathrm{sl}}\nolimits$ at $\tau = (\pm 1 \pm i)\thinspace\varpi/2$. The Taylor series therefore have radius of convergence $\varpi/\sqrt{2} \approx 1.854$. They converge past the point of maximum curvature $\varpi/2 \approx 1.311$, but not over a full period $2\varpi \approx 5.244$. For larger $\tau$, use the closed forms above or the symmetries
 
 $$
-\operatorname{sl}(\varpi - \tau) = \operatorname{sl}\tau, \qquad \operatorname{sl}(\tau + \varpi) = -\operatorname{sl}\tau .
+\mathop{\mathrm{sl}}\nolimits(\varpi - \tau) = \mathop{\mathrm{sl}}\nolimits\tau, \qquad \mathop{\mathrm{sl}}\nolimits(\tau + \varpi) = -\mathop{\mathrm{sl}}\nolimits\tau .
 $$
 
 ### Acceleration limit and transition to a circle
@@ -345,7 +345,7 @@ $$
 With constant speed, the acceleration is purely lateral. Its magnitude follows the curvature (see the multiplier table):
 
 $$
-|\mathbf a(t)| = v^2\thinspace|k(t)| = \sqrt{v\thinspace j}\thickspace\big|\operatorname{sl}\tau\big|, \qquad \tau = t\sqrt{\frac{j}{v}} .
+|\mathbf a(t)| = v^2\thinspace|k(t)| = \sqrt{v\thinspace j}\thinspace\big|\mathop{\mathrm{sl}}\nolimits\tau\big|, \qquad \tau = t\sqrt{\frac{j}{v}} .
 $$
 
 To keep the acceleration at or below a limit $a_{\lim} > 0$, the curve can be followed until $|\mathbf a| = a_{\lim}$ and continued as a circle from there. Define the normalized limit
@@ -358,35 +358,35 @@ $$
 
 - $\alpha > 1$: the limit is never reached, because $|\mathbf a| \le \sqrt{v\thinspace j}$ along the whole curve.
 - $\alpha = 1$: the limit is touched exactly at maximum curvature, $t^* = \frac{\varpi}{2}\sqrt{v/j}$.
-- $\alpha < 1$: on $0 \le \tau \le \varpi/2$, $\operatorname{sl}$ increases monotonically from $0$ to $1$. So the limit is first reached where $\operatorname{sl}\tau_a = \alpha$:
+- $\alpha < 1$: on $0 \le \tau \le \varpi/2$, $\mathop{\mathrm{sl}}\nolimits$ increases monotonically from $0$ to $1$. So the limit is first reached where $\mathop{\mathrm{sl}}\nolimits\tau_a = \alpha$:
 
 $$
-\boxed{\tau_a = \operatorname{arcsl}\alpha = \int_0^\alpha \frac{dt}{\sqrt{1-t^4}}, \qquad
-t_a = \sqrt{\frac{v}{j}}\thickspace\operatorname{arcsl}\negthinspace\left(\frac{a_{\lim}}{\sqrt{v\thinspace j}}\right)}
+\boxed{\tau_a = \mathop{\mathrm{arcsl}}\nolimits\alpha = \int_0^\alpha \frac{dt}{\sqrt{1-t^4}}, \qquad
+t_a = \sqrt{\frac{v}{j}}\thinspace\mathop{\mathrm{arcsl}}\nolimits\negthinspace\left(\frac{a_{\lim}}{\sqrt{v\thinspace j}}\right)}
 $$
 
-For a numerical implementation, $\operatorname{arcsl}$ is an incomplete elliptic integral of the first kind, $\operatorname{arcsl}x = F(\arcsin x \mid m=-1)$. In Carlson's symmetric form it is
+For a numerical implementation, $\mathop{\mathrm{arcsl}}\nolimits$ is an incomplete elliptic integral of the first kind, $\mathop{\mathrm{arcsl}}\nolimits x = F(\arcsin x \mid m=-1)$. In Carlson's symmetric form it is
 
 $$
-\operatorname{arcsl}x = x\thinspace R_F\negthinspace\left(1-x^2,\thickspace 1+x^2,\thickspace 1\right),
+\mathop{\mathrm{arcsl}}\nolimits x = x\thinspace R_F\negthinspace\left(1-x^2,\thinspace 1+x^2,\thinspace 1\right),
 $$
 
-which converges quickly with the duplication algorithm, including at $x = 1$ where $\operatorname{arcsl}1 = \varpi/2$. Alternatively, the series
+which converges quickly with the duplication algorithm, including at $x = 1$ where $\mathop{\mathrm{arcsl}}\nolimits1 = \varpi/2$. Alternatively, the series
 
 $$
-\operatorname{arcsl}x = \sum_{n\ge 0} \binom{2n}{n}\frac{x^{4n+1}}{4^n\thinspace(4n+1)}
+\mathop{\mathrm{arcsl}}\nolimits x = \sum_{n\ge 0} \binom{2n}{n}\frac{x^{4n+1}}{4^n\thinspace(4n+1)}
 $$
 
 converges for $|x| \le 1$, but slowly near $x = 1$.
 
 #### State at the transition
 
-On the first quarter period, $\operatorname{cl}\tau = \sqrt{(1-\operatorname{sl}^2\tau)/(1+\operatorname{sl}^2\tau)}$. Substituting this into the closed forms above gives the state at $\tau_a$ without evaluating any elliptic function:
+On the first quarter period, $\mathop{\mathrm{cl}}\nolimits\tau = \sqrt{(1-\mathop{\mathrm{sl}}\nolimits^2\tau)/(1+\mathop{\mathrm{sl}}\nolimits^2\tau)}$. Substituting this into the closed forms above gives the state at $\tau_a$ without evaluating any elliptic function:
 
 $$
 \theta_a = \tfrac{1}{2}\arcsin\negthinspace\left(\alpha^2\right), \qquad
 \begin{pmatrix}X_a\cr Y_a\end{pmatrix} = \frac{1}{2}\begin{pmatrix}\sqrt{1+\alpha^2} + \sqrt{1-\alpha^2}\cr \sqrt{1+\alpha^2} - \sqrt{1-\alpha^2}\end{pmatrix}, \qquad
-\begin{pmatrix}P_{X,a}\cr P_{Y,a}\end{pmatrix} = \frac{1}{2}\begin{pmatrix}\arcsin\alpha + \operatorname{arsinh}\alpha\cr \arcsin\alpha - \operatorname{arsinh}\alpha\end{pmatrix}.
+\begin{pmatrix}P_{X,a}\cr P_{Y,a}\end{pmatrix} = \frac{1}{2}\begin{pmatrix}\arcsin\alpha + \mathop{\mathrm{arsinh}}\nolimits\alpha\cr \arcsin\alpha - \mathop{\mathrm{arsinh}}\nolimits\alpha\end{pmatrix}.
 $$
 
 In physical units, using the multiplier table:
