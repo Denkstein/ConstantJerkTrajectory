@@ -169,8 +169,7 @@ $$
 
 $$
 \begin{pmatrix}x_0 & y_0\cr x_2 & y_2\end{pmatrix}
-\begin{pmatrix}x_n\cr y_n\end{pmatrix}
-=
+\begin{pmatrix}x_n\cr y_n\end{pmatrix} =
 \begin{pmatrix}R_n/2\cr S_n/\big[4n(n-1)\big]\end{pmatrix}.
 $$
 
