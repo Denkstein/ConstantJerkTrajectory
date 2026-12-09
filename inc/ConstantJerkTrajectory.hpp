@@ -5,10 +5,9 @@
 #include <cstdint>
 #include <format>
 #include <stdexcept>
-#include <string>
 
-#include "detail/Coefficients.hpp"
-#include "detail/Math.hpp"
+#include "detail/CJTCoefficients.hpp"
+#include "detail/CJTMath.hpp"
 
 namespace cjt
 {
@@ -103,7 +102,7 @@ private:
     {
         if (!(value > 0.0))
         {
-            throw std::invalid_argument(std::string(name) + " must be positive");
+            throw std::invalid_argument(std::format("{} must be positive", name));
         }
     }
 

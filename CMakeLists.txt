@@ -13,8 +13,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Header-only library
 add_library(ConstantJerkTrajectory INTERFACE
     inc/ConstantJerkTrajectory.hpp
-    inc/detail/Coefficients.hpp
-    inc/detail/Math.hpp)
+    inc/detail/CJTCoefficients.hpp
+    inc/detail/CJTMath.hpp)
 
 target_include_directories(ConstantJerkTrajectory INTERFACE ${CMAKE_SOURCE_DIR}/inc)
 target_compile_features(ConstantJerkTrajectory INTERFACE cxx_std_23)
@@ -31,7 +31,7 @@ if(BUILD_TESTING)
     FetchContent_MakeAvailable(googletest)
 
     add_executable(ConstantJerkTrajectoryTests
-        test/CoefficientsTest.cpp
+        test/CJTCoefficientsTest.cpp
         test/ConstantJerkTrajectoryTest.cpp)
 
     target_link_libraries(ConstantJerkTrajectoryTests PRIVATE ConstantJerkTrajectory GTest::gtest_main)
@@ -47,7 +47,7 @@ if(BUILD_TESTING)
 
     # Timing measurements; not registered with CTest because the results depend on the machine and build flags.
     add_executable(ConstantJerkTrajectoryPerformanceTests
-        test/PerformanceTest.cpp)
+        test/CJTPerformanceTest.cpp)
 
     target_link_libraries(ConstantJerkTrajectoryPerformanceTests PRIVATE ConstantJerkTrajectory GTest::gtest_main)
 

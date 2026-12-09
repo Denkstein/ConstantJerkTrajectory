@@ -9,12 +9,10 @@
 #include <utility>
 
 #include "ConstantJerkTrajectory.hpp"
-#include "detail/Coefficients.hpp"
-#include "detail/Math.hpp"
+#include "detail/CJTCoefficients.hpp"
+#include "detail/CJTMath.hpp"
 
 // These tests check the implementation details directly.
-using namespace cjt;
-using namespace cjt::detail;
 
 namespace
 {
@@ -39,10 +37,10 @@ double norm(Vec2 v)
 }
 
 template <uint32_t XPowerOffset, uint32_t YPowerOffset, uint32_t N>
-Vec2 evaluate(Coefficients<N> const& coefficients, double tau)
+Vec2 evaluate(cjt::detail::Coefficients<N> const& coefficients, double tau)
 {
-    return {evaluateSeries<XPowerOffset>(coefficients.x_coefficients, tau),
-            evaluateSeries<YPowerOffset>(coefficients.y_coefficients, tau)};
+    return {cjt::detail::evaluateSeries<XPowerOffset>(coefficients.x_coefficients, tau),
+            cjt::detail::evaluateSeries<YPowerOffset>(coefficients.y_coefficients, tau)};
 }
 
 // Normalized trajectory (speed 1, jerk magnitude 1) at normalized time tau. The power offsets follow from the
@@ -50,9 +48,10 @@ Vec2 evaluate(Coefficients<N> const& coefficients, double tau)
 template <uint32_t N>
 State evaluateState(double tau)
 {
-    return {
-        evaluate<1, 3>(computePositionCoefficients<N>(), tau), evaluate<0, 2>(computeVelocityCoefficients<N>(), tau),
-        evaluate<3, 1>(computeAccelerationCoefficients<N>(), tau), evaluate<2, 0>(computeJerkCoefficients<N>(), tau)};
+    return {evaluate<1, 3>(cjt::detail::computePositionCoefficients<N>(), tau),
+            evaluate<0, 2>(cjt::detail::computeVelocityCoefficients<N>(), tau),
+            evaluate<3, 1>(cjt::detail::computeAccelerationCoefficients<N>(), tau),
+            evaluate<2, 0>(cjt::detail::computeJerkCoefficients<N>(), tau)};
 }
 
 // Number of terms beyond the truncation point that are summed to estimate the truncation error. Higher-order
@@ -77,16 +76,17 @@ double truncationErrorInUlps(std::array<double, N + kTailTerms> const& coefficie
     {
         (m < N ? head : tail)[m] = coefficients[m];
     }
-    return std::abs(evaluateSeries<PowerOffset>(tail, tau)) / ulp(evaluateSeries<PowerOffset>(head, tau));
+    return std::abs(cjt::detail::evaluateSeries<PowerOffset>(tail, tau)) /
+           ulp(cjt::detail::evaluateSeries<PowerOffset>(head, tau));
 }
 
 // Largest truncation error of any component of position, velocity and acceleration with N coefficients, in ulps.
 template <uint32_t N>
 double maxTruncationErrorInUlps(double tau)
 {
-    auto const position = computePositionCoefficients<N + kTailTerms>();
-    auto const velocity = computeVelocityCoefficients<N + kTailTerms>();
-    auto const acceleration = computeAccelerationCoefficients<N + kTailTerms>();
+    auto const position = cjt::detail::computePositionCoefficients<N + kTailTerms>();
+    auto const velocity = cjt::detail::computeVelocityCoefficients<N + kTailTerms>();
+    auto const acceleration = cjt::detail::computeAccelerationCoefficients<N + kTailTerms>();
     return std::max({truncationErrorInUlps<1, N>(position.x_coefficients, tau),
                      truncationErrorInUlps<3, N>(position.y_coefficients, tau),
                      truncationErrorInUlps<0, N>(velocity.x_coefficients, tau),
@@ -99,13 +99,13 @@ constexpr int kSamples = 100;
 
 double sampleTau(int i)
 {
-    return kHalfLemniscateConstant * i / kSamples;
+    return cjt::detail::kHalfLemniscateConstant * i / kSamples;
 }
 
 Vec2 evaluatePosition(double tau)
 {
-    static Coefficients<kConvergedCoefficientCount> const coefficients =
-        computePositionCoefficients<kConvergedCoefficientCount>();
+    static cjt::detail::Coefficients<cjt::kConvergedCoefficientCount> const coefficients =
+        cjt::detail::computePositionCoefficients<cjt::kConvergedCoefficientCount>();
     return evaluate<1, 3>(coefficients, tau);
 }
 
@@ -151,7 +151,7 @@ double maxRelativeError()
     {
         double const tau = sampleTau(i);
         State const state = evaluateState<N>(tau);
-        State const reference = evaluateState<kConvergedCoefficientCount>(tau);
+        State const reference = evaluateState<cjt::kConvergedCoefficientCount>(tau);
         result = std::max({result, relativeError(state.position, reference.position),
                            relativeError(state.velocity, reference.velocity),
                            relativeError(state.acceleration, reference.acceleration)});
@@ -163,7 +163,7 @@ double maxRelativeError()
 
 TEST(CoefficientsTest, InitialConditions)
 {
-    State const state = evaluateState<kConvergedCoefficientCount>(0.0);
+    State const state = evaluateState<cjt::kConvergedCoefficientCount>(0.0);
 
     EXPECT_EQ(state.position.x, 0.0);
     EXPECT_EQ(state.position.y, 0.0);
@@ -182,7 +182,7 @@ TEST(CoefficientsTest, SpeedIsConstant)
         double const tau = sampleTau(i);
         SCOPED_TRACE(testing::Message() << "tau = " << tau);
 
-        EXPECT_NEAR(norm(evaluateState<kConvergedCoefficientCount>(tau).velocity), 1.0, 1e-15);
+        EXPECT_NEAR(norm(evaluateState<cjt::kConvergedCoefficientCount>(tau).velocity), 1.0, 1e-15);
     }
 }
 
@@ -193,7 +193,7 @@ TEST(CoefficientsTest, JerkMagnitudeIsConstant)
         double const tau = sampleTau(i);
         SCOPED_TRACE(testing::Message() << "tau = " << tau);
 
-        EXPECT_NEAR(norm(evaluateState<kConvergedCoefficientCount>(tau).jerk), 1.0, 1e-14);
+        EXPECT_NEAR(norm(evaluateState<cjt::kConvergedCoefficientCount>(tau).jerk), 1.0, 1e-14);
     }
 }
 
@@ -221,7 +221,7 @@ TEST(CoefficientsTest, AccelerationIsPerpendicularToVelocity)
         double const tau = sampleTau(i);
         SCOPED_TRACE(testing::Message() << "tau = " << tau);
 
-        State const state = evaluateState<kConvergedCoefficientCount>(tau);
+        State const state = evaluateState<cjt::kConvergedCoefficientCount>(tau);
         EXPECT_NEAR(state.velocity.x * state.acceleration.x + state.velocity.y * state.acceleration.y, 0.0, 1e-15);
     }
 }
@@ -234,7 +234,7 @@ TEST(CoefficientsTest, AccelerationIncreasesUpToMaximumCurvature)
         double const tau = sampleTau(i);
         SCOPED_TRACE(testing::Message() << "tau = " << tau);
 
-        double const acceleration = norm(evaluateState<kConvergedCoefficientCount>(tau).acceleration);
+        double const acceleration = norm(evaluateState<cjt::kConvergedCoefficientCount>(tau).acceleration);
         EXPECT_GT(acceleration, previous);
         previous = acceleration;
     }
@@ -243,7 +243,7 @@ TEST(CoefficientsTest, AccelerationIncreasesUpToMaximumCurvature)
 // Closed-form values at tau = varpi / 2, where sl = 1 and cl = 0 (see README, "Analytical solution").
 TEST(CoefficientsTest, MaximumCurvatureMatchesAnalyticalSolution)
 {
-    State const state = evaluateState<kConvergedCoefficientCount>(kHalfLemniscateConstant);
+    State const state = evaluateState<cjt::kConvergedCoefficientCount>(cjt::detail::kHalfLemniscateConstant);
 
     double const half_pi = std::numbers::pi / 2.0;
     double const arsinh_one = std::asinh(1.0);
@@ -273,15 +273,16 @@ TEST(CoefficientsTest, MaximumCurvatureMatchesAnalyticalSolution)
 // components keep drifting by a few 1e-15 instead of settling.
 TEST(CoefficientsTest, ConvergedAtMaximumCurvature)
 {
-    EXPECT_LT(maxTruncationErrorInUlps<kConvergedCoefficientCount>(kHalfLemniscateConstant), 0.5);
+    EXPECT_LT(maxTruncationErrorInUlps<cjt::kConvergedCoefficientCount>(cjt::detail::kHalfLemniscateConstant), 0.5);
 
-    State const converged = evaluateState<kConvergedCoefficientCount>(kHalfLemniscateConstant);
+    State const converged = evaluateState<cjt::kConvergedCoefficientCount>(cjt::detail::kHalfLemniscateConstant);
 
     [&]<uint32_t... Extra>(std::integer_sequence<uint32_t, Extra...>) {
         (
             [&] {
-                SCOPED_TRACE(testing::Message() << "N = " << kConvergedCoefficientCount + 1 + Extra);
-                State const more = evaluateState<kConvergedCoefficientCount + 1 + Extra>(kHalfLemniscateConstant);
+                SCOPED_TRACE(testing::Message() << "N = " << cjt::kConvergedCoefficientCount + 1 + Extra);
+                State const more =
+                    evaluateState<cjt::kConvergedCoefficientCount + 1 + Extra>(cjt::detail::kHalfLemniscateConstant);
                 EXPECT_NEAR(converged.jerk.x, more.jerk.x, 1e-14);
                 EXPECT_NEAR(converged.jerk.y, more.jerk.y, 1e-14);
             }(),
@@ -291,19 +292,19 @@ TEST(CoefficientsTest, ConvergedAtMaximumCurvature)
 
 TEST(CoefficientsTest, NotConvergedWithOneCoefficientLess)
 {
-    EXPECT_GE(maxTruncationErrorInUlps<kConvergedCoefficientCount - 1>(kHalfLemniscateConstant), 0.5);
+    EXPECT_GE(maxTruncationErrorInUlps<cjt::kConvergedCoefficientCount - 1>(cjt::detail::kHalfLemniscateConstant), 0.5);
 }
 
 TEST(CoefficientsTest, FloatEpsilonCoefficientCount)
 {
     constexpr double kTolerance = std::numeric_limits<float>::epsilon();
-    EXPECT_LT(maxRelativeError<kFloatEpsilonCoefficientCount>(), kTolerance);
-    EXPECT_GE(maxRelativeError<kFloatEpsilonCoefficientCount - 1>(), kTolerance);
+    EXPECT_LT(maxRelativeError<cjt::kFloatEpsilonCoefficientCount>(), kTolerance);
+    EXPECT_GE(maxRelativeError<cjt::kFloatEpsilonCoefficientCount - 1>(), kTolerance);
 }
 
 TEST(CoefficientsTest, RelativeError1e9CoefficientCount)
 {
     constexpr double kTolerance = 1e-9;
-    EXPECT_LT(maxRelativeError<kRelativeError1e9CoefficientCount>(), kTolerance);
-    EXPECT_GE(maxRelativeError<kRelativeError1e9CoefficientCount - 1>(), kTolerance);
+    EXPECT_LT(maxRelativeError<cjt::kRelativeError1e9CoefficientCount>(), kTolerance);
+    EXPECT_GE(maxRelativeError<cjt::kRelativeError1e9CoefficientCount - 1>(), kTolerance);
 }

@@ -9,8 +9,6 @@
 
 #include "ConstantJerkTrajectory.hpp"
 
-using namespace cjt;
-
 namespace
 {
 
@@ -55,7 +53,7 @@ template <uint32_t N>
 void measure(char const* name)
 {
     double volatile max_acceleration = 0.9 * kNaturalMaxAcceleration;
-    ConstantJerkTrajectory<N> const trajectory(kSpeed, max_acceleration, kJerk);
+    cjt::ConstantJerkTrajectory<N> const trajectory(kSpeed, max_acceleration, kJerk);
     std::vector<double> const times = makeInputs(trajectory.maxCurvatureTime());
 
     // Acceleration limits between 0.1 and 1.0 times the natural maximum, so the constructor runs arcsl.
@@ -66,7 +64,7 @@ void measure(char const* name)
     }
 
     double const construct = nanosecondsPerCall(
-        limits, [](double limit) { return ConstantJerkTrajectory<N>(kSpeed, limit, kJerk).maxCurvatureTime(); });
+        limits, [](double limit) { return cjt::ConstantJerkTrajectory<N>(kSpeed, limit, kJerk).maxCurvatureTime(); });
     double const position = nanosecondsPerCall(times, [&](double t) {
         auto const p = trajectory.position(t);
         return p[0] + p[1];
@@ -95,7 +93,7 @@ TEST(PerformanceTest, EvaluationTimePerCoefficientCount)
 {
     std::cout << std::format("{:<36} {:>4} {:>11} {:>10} {:>10} {:>13} {:>8}\n", "coefficient count [ns per call]", "N",
                              "constructor", "position", "velocity", "acceleration", "jerk");
-    measure<kFloatEpsilonCoefficientCount>("kFloatEpsilonCoefficientCount");
-    measure<kRelativeError1e9CoefficientCount>("kRelativeError1e9CoefficientCount");
-    measure<kConvergedCoefficientCount>("kConvergedCoefficientCount");
+    measure<cjt::kFloatEpsilonCoefficientCount>("kFloatEpsilonCoefficientCount");
+    measure<cjt::kRelativeError1e9CoefficientCount>("kRelativeError1e9CoefficientCount");
+    measure<cjt::kConvergedCoefficientCount>("kConvergedCoefficientCount");
 }

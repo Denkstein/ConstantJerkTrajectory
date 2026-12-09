@@ -12,8 +12,6 @@
 
 #include "ConstantJerkTrajectory.hpp"
 
-using namespace cjt;
-
 namespace
 {
 
@@ -86,25 +84,28 @@ int64_t ulpDistance(double a, double b)
 
 } // namespace
 
-static_assert(detail::constexprAbs(detail::arcsl(0.5) - kArcslHalf) < 1e-15);
-static_assert(detail::constexprAbs(detail::arcsl(0.9) - kArcslNineTenths) < 1e-15);
-static_assert(detail::constexprAbs(detail::arcsl(1.0) - detail::kHalfLemniscateConstant) < 1e-15);
-static_assert(detail::newtonSqrt(0.0) == 0.0);
-static_assert(detail::newtonSqrt(4.0) == 2.0);
+static_assert(cjt::detail::constexprAbs(cjt::detail::arcsl(0.5) - kArcslHalf) < 1e-15);
+static_assert(cjt::detail::constexprAbs(cjt::detail::arcsl(0.9) - kArcslNineTenths) < 1e-15);
+static_assert(cjt::detail::constexprAbs(cjt::detail::arcsl(1.0) - cjt::detail::kHalfLemniscateConstant) < 1e-15);
+static_assert(cjt::detail::newtonSqrt(0.0) == 0.0);
+static_assert(cjt::detail::newtonSqrt(4.0) == 2.0);
 
-static_assert(Vector2Like<std::array<double, 2>>);
-static_assert(Vector2Like<std::array<float, 2>>);
-static_assert(Vector2Like<CustomVector>);
-static_assert(!Vector2Like<double>);
-static_assert(!Vector2Like<NamedMembers>);
-static_assert(std::is_same_v<decltype(ConstantJerkTrajectory<>(1.0, 1.0, 1.0).position(0.0)), std::array<double, 2>>);
+static_assert(cjt::Vector2Like<std::array<double, 2>>);
+static_assert(cjt::Vector2Like<std::array<float, 2>>);
+static_assert(cjt::Vector2Like<CustomVector>);
+static_assert(!cjt::Vector2Like<double>);
+static_assert(!cjt::Vector2Like<NamedMembers>);
+static_assert(
+    std::is_same_v<decltype(cjt::ConstantJerkTrajectory<>(1.0, 1.0, 1.0).position(0.0)), std::array<double, 2>>);
 
-constexpr ConstantJerkTrajectory<kConvergedCoefficientCount, CustomVector> kCustomVectorTrajectory(kSpeed, 1.0, kJerk);
+constexpr cjt::ConstantJerkTrajectory<cjt::kConvergedCoefficientCount, CustomVector> kCustomVectorTrajectory(kSpeed,
+                                                                                                             1.0,
+                                                                                                             kJerk);
 static_assert(kCustomVectorTrajectory.velocity(0.0)[0] == kSpeed);
 static_assert(kCustomVectorTrajectory.jerk(0.0)[1] == kJerk);
 
 // Trajectory evaluated entirely at compile time, with an acceleration limit so that the constructor runs arcsl.
-constexpr ConstantJerkTrajectory<> kCompileTimeTrajectory(kSpeed, 0.5 * kNaturalMaxAcceleration, kJerk);
+constexpr cjt::ConstantJerkTrajectory<> kCompileTimeTrajectory(kSpeed, 0.5 * kNaturalMaxAcceleration, kJerk);
 constexpr double kCompileTimeEndTime = kCompileTimeTrajectory.maxCurvatureTime();
 
 constexpr double squaredNorm(Vec v)
@@ -112,12 +113,12 @@ constexpr double squaredNorm(Vec v)
     return v[0] * v[0] + v[1] * v[1];
 }
 
-static_assert(detail::constexprAbs(kCompileTimeEndTime - kArcslHalf * kTimeScale) < 1e-15);
-static_assert(detail::constexprAbs(squaredNorm(kCompileTimeTrajectory.velocity(kCompileTimeEndTime)) -
-                                   kSpeed * kSpeed) < 1e-14);
-static_assert(detail::constexprAbs(squaredNorm(kCompileTimeTrajectory.acceleration(kCompileTimeEndTime)) -
-                                   0.25 * kNaturalMaxAcceleration * kNaturalMaxAcceleration) < 1e-13);
-static_assert(detail::constexprAbs(squaredNorm(kCompileTimeTrajectory.jerk(kCompileTimeEndTime)) - kJerk * kJerk) <
+static_assert(cjt::detail::constexprAbs(kCompileTimeEndTime - kArcslHalf * kTimeScale) < 1e-15);
+static_assert(cjt::detail::constexprAbs(squaredNorm(kCompileTimeTrajectory.velocity(kCompileTimeEndTime)) -
+                                        kSpeed * kSpeed) < 1e-14);
+static_assert(cjt::detail::constexprAbs(squaredNorm(kCompileTimeTrajectory.acceleration(kCompileTimeEndTime)) -
+                                        0.25 * kNaturalMaxAcceleration * kNaturalMaxAcceleration) < 1e-13);
+static_assert(cjt::detail::constexprAbs(squaredNorm(kCompileTimeTrajectory.jerk(kCompileTimeEndTime)) - kJerk * kJerk) <
               1e-12);
 
 // An evaluation that throws is not a constant expression, so out-of-range times fail to compile.
@@ -141,28 +142,28 @@ TEST(ConstantJerkTrajectoryTest, NewtonSqrtIsWithinOneUlp)
             double const value = x * (1.0 + i / 1000.0);
             SCOPED_TRACE(testing::Message() << "x = " << value);
 
-            EXPECT_LE(ulpDistance(detail::newtonSqrt(value), std::sqrt(value)), 1);
+            EXPECT_LE(ulpDistance(cjt::detail::newtonSqrt(value), std::sqrt(value)), 1);
         }
     }
 }
 
 TEST(ConstantJerkTrajectoryTest, ConstexprArcslMatchesRuntime)
 {
-    constexpr double kCompileTimeHalf = detail::arcsl(0.5);
-    constexpr double kCompileTimeOne = detail::arcsl(1.0);
+    constexpr double kCompileTimeHalf = cjt::detail::arcsl(0.5);
+    constexpr double kCompileTimeOne = cjt::detail::arcsl(1.0);
 
     // volatile prevents the arguments from being treated as constants
     double volatile half = 0.5;
     double volatile one = 1.0;
-    EXPECT_LE(ulpDistance(kCompileTimeHalf, detail::arcsl(half)), 2);
-    EXPECT_LE(ulpDistance(kCompileTimeOne, detail::arcsl(one)), 2);
+    EXPECT_LE(ulpDistance(kCompileTimeHalf, cjt::detail::arcsl(half)), 2);
+    EXPECT_LE(ulpDistance(kCompileTimeOne, cjt::detail::arcsl(one)), 2);
 }
 
 TEST(ConstantJerkTrajectoryTest, ConstexprEvaluationMatchesRuntime)
 {
     // volatile prevents the runtime trajectory from being constant folded
     double volatile max_acceleration = 0.5 * kNaturalMaxAcceleration;
-    ConstantJerkTrajectory<> const trajectory(kSpeed, max_acceleration, kJerk);
+    cjt::ConstantJerkTrajectory<> const trajectory(kSpeed, max_acceleration, kJerk);
 
     EXPECT_NEAR(trajectory.maxCurvatureTime(), kCompileTimeEndTime, 1e-15);
 
@@ -183,9 +184,9 @@ TEST(ConstantJerkTrajectoryTest, ConstexprEvaluationMatchesRuntime)
 
 TEST(ConstantJerkTrajectoryTest, CustomVectorTypeGivesSameResults)
 {
-    ConstantJerkTrajectory<> const reference(kSpeed, kNaturalMaxAcceleration, kJerk);
-    ConstantJerkTrajectory<kConvergedCoefficientCount, CustomVector> const custom(kSpeed, kNaturalMaxAcceleration,
-                                                                                  kJerk);
+    cjt::ConstantJerkTrajectory<> const reference(kSpeed, kNaturalMaxAcceleration, kJerk);
+    cjt::ConstantJerkTrajectory<cjt::kConvergedCoefficientCount, CustomVector> const custom(
+        kSpeed, kNaturalMaxAcceleration, kJerk);
 
     for (int i = 0; i <= kSamples; ++i)
     {
@@ -209,15 +210,15 @@ TEST(ConstantJerkTrajectoryTest, RejectsInvalidParameters)
     {
         SCOPED_TRACE(testing::Message() << "invalid = " << invalid);
 
-        EXPECT_THROW(ConstantJerkTrajectory<>(invalid, 1.0, 1.0), std::invalid_argument);
-        EXPECT_THROW(ConstantJerkTrajectory<>(1.0, invalid, 1.0), std::invalid_argument);
-        EXPECT_THROW(ConstantJerkTrajectory<>(1.0, 1.0, invalid), std::invalid_argument);
+        EXPECT_THROW(cjt::ConstantJerkTrajectory<>(invalid, 1.0, 1.0), std::invalid_argument);
+        EXPECT_THROW(cjt::ConstantJerkTrajectory<>(1.0, invalid, 1.0), std::invalid_argument);
+        EXPECT_THROW(cjt::ConstantJerkTrajectory<>(1.0, 1.0, invalid), std::invalid_argument);
     }
 }
 
 TEST(ConstantJerkTrajectoryTest, InitialState)
 {
-    ConstantJerkTrajectory<> const trajectory(kSpeed, kNaturalMaxAcceleration, kJerk);
+    cjt::ConstantJerkTrajectory<> const trajectory(kSpeed, kNaturalMaxAcceleration, kJerk);
 
     EXPECT_EQ(trajectory.position(0.0)[0], 0.0);
     EXPECT_EQ(trajectory.position(0.0)[1], 0.0);
@@ -235,10 +236,10 @@ TEST(ConstantJerkTrajectoryTest, MaxCurvatureTimeWithoutReachingAccelerationLimi
     {
         SCOPED_TRACE(testing::Message() << "max_acceleration = " << max_acceleration);
 
-        ConstantJerkTrajectory<> const trajectory(kSpeed, max_acceleration, kJerk);
+        cjt::ConstantJerkTrajectory<> const trajectory(kSpeed, max_acceleration, kJerk);
         double const end_time = trajectory.maxCurvatureTime();
 
-        EXPECT_DOUBLE_EQ(end_time, detail::kHalfLemniscateConstant * kTimeScale);
+        EXPECT_DOUBLE_EQ(end_time, cjt::detail::kHalfLemniscateConstant * kTimeScale);
         EXPECT_NEAR(norm(trajectory.acceleration(end_time)), kNaturalMaxAcceleration, 1e-14 * kNaturalMaxAcceleration);
     }
 }
@@ -255,7 +256,7 @@ TEST(ConstantJerkTrajectoryTest, MaxCurvatureTimeWithAccelerationLimit)
         SCOPED_TRACE(testing::Message() << "alpha = " << c.alpha);
 
         double const max_acceleration = c.alpha * kNaturalMaxAcceleration;
-        ConstantJerkTrajectory<> const trajectory(kSpeed, max_acceleration, kJerk);
+        cjt::ConstantJerkTrajectory<> const trajectory(kSpeed, max_acceleration, kJerk);
         double const end_time = trajectory.maxCurvatureTime();
 
         EXPECT_NEAR(end_time, c.arcsl_alpha * kTimeScale, 1e-15);
@@ -271,7 +272,7 @@ TEST(ConstantJerkTrajectoryTest, MaxCurvatureTimeWithAccelerationLimit)
 
 TEST(ConstantJerkTrajectoryTest, SpeedAndJerkMagnitudeAreConstant)
 {
-    ConstantJerkTrajectory<> const trajectory(kSpeed, kNaturalMaxAcceleration, kJerk);
+    cjt::ConstantJerkTrajectory<> const trajectory(kSpeed, kNaturalMaxAcceleration, kJerk);
 
     for (int i = 0; i <= kSamples; ++i)
     {
@@ -286,7 +287,7 @@ TEST(ConstantJerkTrajectoryTest, SpeedAndJerkMagnitudeAreConstant)
 // Checks the scale factors between the quantities by differentiating each one numerically.
 TEST(ConstantJerkTrajectoryTest, DerivativesAreConsistent)
 {
-    ConstantJerkTrajectory<> const trajectory(kSpeed, kNaturalMaxAcceleration, kJerk);
+    cjt::ConstantJerkTrajectory<> const trajectory(kSpeed, kNaturalMaxAcceleration, kJerk);
     double const h = 1e-3 * kTimeScale;
     auto const position = [&](double t) { return trajectory.position(t); };
     auto const velocity = [&](double t) { return trajectory.velocity(t); };
@@ -312,7 +313,7 @@ TEST(ConstantJerkTrajectoryTest, DerivativesAreConsistent)
 
 TEST(ConstantJerkTrajectoryTest, EvaluationOutsideTimeRangeThrows)
 {
-    ConstantJerkTrajectory<> const trajectory(kSpeed, kNaturalMaxAcceleration, kJerk);
+    cjt::ConstantJerkTrajectory<> const trajectory(kSpeed, kNaturalMaxAcceleration, kJerk);
     double const end_time = trajectory.maxCurvatureTime();
     // Smallest normal magnitude rather than a subnormal one, which -ffast-math flushes to zero.
     double const before_start = -std::numeric_limits<double>::min();
