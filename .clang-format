@@ -1,0 +1,13 @@
+# Format Style Options - Created with Clang Power Tools
+---
+BasedOnStyle: Microsoft
+AccessModifierOffset: -4
+AlignEscapedNewlines: DontAlign
+BraceWrapping: 
+  SplitEmptyFunction: false
+BreakConstructorInitializersBeforeComma: true
+AlwaysBreakTemplateDeclarations: true
+ColumnLimit: 120
+PointerAlignment: Left
+InsertNewlineAtEOF: true
+...
